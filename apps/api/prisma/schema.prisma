@@ -69,7 +69,7 @@ model License {
   syncedAt       DateTime  @default(now())
   createdAt      DateTime  @default(now())
 
-  customer Customer @relation(fields: [customerId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
 
 model RechargeCode {
@@ -83,8 +83,8 @@ model RechargeCode {
   syncedAt   DateTime  @default(now())
   createdAt  DateTime  @default(now())
 
-  customer Customer @relation(fields: [customerId], references: [id])
-  package  Package  @relation(fields: [packageId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  package  Package  @relation(fields: [packageId], references: [id], onDelete: Restrict)
 }
 
 model Payment {
@@ -97,8 +97,8 @@ model Payment {
   notes         String?
   createdAt     DateTime @default(now())
 
-  customer Customer @relation(fields: [customerId], references: [id])
-  package  Package  @relation(fields: [packageId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  package  Package  @relation(fields: [packageId], references: [id], onDelete: Restrict)
 }
 
 // ─── Audit log ────────────────────────────────────────────────────────────────
