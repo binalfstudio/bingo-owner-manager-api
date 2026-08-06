@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment
+.env
+**/.env
+
+# Build output
+dist/
+**/dist/
+
+# Prisma generated files
+**/prisma/generated/
+
+# Database files
+*.db
+*.db-journal

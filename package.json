@@ -1,0 +1,24 @@
+{
+  "name": "bingo-owner-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bingo Owner Manager Desktop Application",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter @bingo-owner/desktop dev",
+    "build": "pnpm --filter @bingo-owner/desktop build",
+    "start": "pnpm --filter @bingo-owner/desktop start",
+    "package": "pnpm --filter @bingo-owner/desktop package",
+    "dist": "pnpm --filter @bingo-owner/desktop dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./database.db"
+}
+
+model OwnerUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+}
+
+model Customer {
+  id         String    @id @default(cuid())
+  hallName   String
+  ownerName  String
+  phone      String
+  location   String
+  email      String?
+  status     String    @default("active")
+  createdAt  DateTime  @default(now())
+  // API sync tracking
+  syncStatus String?   // "pending" | "synced" | "failed"
+  syncedAt   DateTime?
+
+  licenses       License[]
+  payments       Payment[]
+  rechargeCodes  RechargeCode[]
+}
+
+model Package {
+  id        String   @id @default(cuid())
+  name      String
+  price     Int
+  points    Int
+  createdAt DateTime @default(now())
+  
+  payments      Payment[]
+  rechargeCodes RechargeCode[]
+}
+
+model License {
+  id             String    @id @default(cuid())
+  licenseKey     String    @unique
+  customerId     String
+  status         String    @default("active")
+  activationDate DateTime?
+  expiryDate     DateTime?
+  createdAt      DateTime  @default(now())
+  // API sync tracking
+  syncStatus     String?   // "pending" | "synced" | "failed"
+  syncedAt       DateTime?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  customerId    String
+  packageId     String
+  amount        Int
+  paymentMethod String
+  date          DateTime @default(now())
+  notes         String?
+  
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  package  Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model RechargeCode {
+  id         String    @id @default(cuid())
+  code       String    @unique
+  customerId String
+  points     Int
+  packageId  String
+  status     String    @default("unused")
+  createdAt  DateTime  @default(now())
+  usedAt     DateTime?
+  // API sync tracking
+  syncStatus String?   // "pending" | "synced" | "failed"
+  syncedAt   DateTime?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  package  Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  type        String
+  description String
+  amount      Int
+  date        DateTime @default(now())
+}
+
+model Settings {
+  id        String  @id @default(cuid())
+  key       String  @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

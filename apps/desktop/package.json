@@ -1,0 +1,71 @@
+{
+  "name": "@bingo-owner/desktop",
+  "version": "1.0.0",
+  "description": "Bingo Owner Manager Desktop Application",
+  "private": true,
+  "main": "dist/main/index.js",
+  "author": {
+    "name": "Bingo Owner Solutions",
+    "email": "support@bingoowner.com"
+  },
+  "copyright": "Copyright © 2024 Bingo Owner Solutions. All rights reserved.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "electron:dev": "concurrently \"pnpm dev\" \"wait-on http://localhost:5173 && electron .\"",
+    "clean": "rimraf dist .turbo",
+    "package": "electron-builder",
+    "package:win": "electron-builder --win",
+    "dist": "pnpm build && pnpm package:win"
+  },
+  "dependencies": {
+    "@bingo-owner/database": "workspace:*",
+    "bcryptjs": "^2.4.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^9.1.2",
+    "electron": "^43.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.38",
+    "rimraf": "^6.0.1",
+    "tailwindcss": "^3.4.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.3",
+    "vite-plugin-electron": "^0.28.6",
+    "wait-on": "^8.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "build": {
+    "appId": "com.bingoowner.desktop",
+    "productName": "Bingo Owner Manager",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

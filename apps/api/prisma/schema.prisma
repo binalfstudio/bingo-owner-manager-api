@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Owner authentication ────────────────────────────────────────────────────
+model OwnerUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ─── API keys (for desktop-to-server machine auth) ───────────────────────────
+model ApiKey {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ─── Business data ────────────────────────────────────────────────────────────
+model Customer {
+  id        String   @id
+  hallName  String
+  ownerName String
+  phone     String
+  location  String
+  email     String?
+  status    String   @default("active")
+  syncedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  licenses      License[]
+  rechargeCodes RechargeCode[]
+  payments      Payment[]
+}
+
+model Package {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  price     Int
+  points    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments      Payment[]
+  rechargeCodes RechargeCode[]
+}
+
+model License {
+  id             String    @id
+  licenseKey     String    @unique
+  customerId     String
+  status         String    @default("active")
+  activationDate DateTime?
+  expiryDate     DateTime?
+  machineId      String?
+  activatedAt    DateTime?
+  syncedAt       DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+}
+
+model RechargeCode {
+  id         String    @id
+  code       String    @unique
+  customerId String
+  packageId  String
+  points     Int
+  status     String    @default("unused")
+  usedAt     DateTime?
+  syncedAt   DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  package  Package  @relation(fields: [packageId], references: [id])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  customerId    String
+  packageId     String
+  amount        Int
+  paymentMethod String
+  date          DateTime @default(now())
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  package  Package  @relation(fields: [packageId], references: [id])
+}
+
+// ─── Audit log ────────────────────────────────────────────────────────────────
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String
+  entityId   String
+  detail     String?
+  ip         String?
+  createdAt  DateTime @default(now())
+}
