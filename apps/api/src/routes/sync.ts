@@ -14,8 +14,8 @@ const customerSyncSchema = z.object({
     id:        z.string().min(1),
     hallName:  z.string().min(1),
     ownerName: z.string().min(1),
-    phone:     z.string().min(1),
-    location:  z.string().min(1),
+    phone:     z.string(),          // allow empty — desktop may not enforce
+    location:  z.string(),          // allow empty — desktop may not enforce
     email:     z.string().email().nullable().optional(),
     status:    z.string().default('active'),
   })).min(1, 'customers array must not be empty'),
