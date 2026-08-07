@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { requireJwt } from '../middleware/auth';
 import { validate } from '../lib/validate';
+import { createId } from '@paralleldrive/cuid2';
 
 const router: IRouter = Router();
 router.use(requireJwt);
@@ -75,16 +76,17 @@ router.post('/', validate(customerSchema), async (
 ): Promise<void> => {
   try {
     const data = req.body as z.infer<typeof customerSchema>;
-    const createData: any = {
+    const customer = await prisma.customer.create({
+      data: {
+        id:        createId(),
         hallName:  data.hallName,
         ownerName: data.ownerName,
         phone:     data.phone,
         location:  data.location,
         email:     data.email ?? null,
         status:    data.status,
-      };
-      if (data.id) createData.id = data.id;
-      const customer = await prisma.customer.create({ data: createData });
+      }
+    });
     res.status(201).json({ success: true, customer });
   } catch (err) { next(err); }
 });
